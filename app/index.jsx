@@ -8,7 +8,7 @@ export default function Index() {
       <Text style={styles.title} >Login</Text>
       <TextInput
         style={styles.input}
-        value='email'
+        
       />
       <TextInput
         style={styles.input}
