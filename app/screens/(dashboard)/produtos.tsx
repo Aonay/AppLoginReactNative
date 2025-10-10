@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { View,Text,StyleSheet } from "react-native";
-import {getLoggedInEmail,findUserByEmail,clearLoggedIn} from '../../utils/storage'
+import { useEffect, useState } from "react";
+import { StatusBar } from 'expo-status-bar';
+import { View, Text, StyleSheet, FlatList, Button, SafeAreaView } from "react-native";
+import { getLoggedInEmail, findUserByEmail, clearLoggedIn } from '../../utils/storage';
 import { router } from "expo-router";
+import ProductCard from "../../components/ProductCard";
 
 
 export default function Produtos() {
@@ -10,66 +12,84 @@ export default function Produtos() {
   const [Loading, setLoading] = useState(true)
 
 
-//aqui estou pegando o email do usuario que salvei ao logar
+  //aqui estou pegando o email do usuario que salvei ao logar
   async function carregarUsuario() {
     const email = await getLoggedInEmail();
-    if(!email){
+    if (!email) {
       router.replace('screens/login')
       return
     }
 
-// aqui procurso os dados do usuario salvos no asyncstorage pelo email se encontrar seta o nome
+    // aqui procurso os dados do usuario salvos no asyncstorage pelo email se encontrar seta o nome
     const user = await findUserByEmail(email)
-    setNomeUsuario(user? user.name:'Usuario')
-    
+    setNomeUsuario(user ? user.name : 'Usuario')
+
   }
 
   async function carregarProdutosApi() {
-    try{
+    try {
       setLoading(true)
       const res = await fetch('https://fakestoreapi.com/products')
       const data = await res.json()
       setProdutosApi(data)
-    }catch(err){
+    } catch (err) {
       console.error(err)
-    }finally{
+    } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    carregarUsuario()
+    carregarProdutosApi()
+  }, [])
+
+  async function handleLogout() {
+    await clearLoggedIn()
+    router.replace('screens/login')
   }
 
 
 
 
-  return(
-    <View style={styles.container}>
-      <Text>Dashboard</Text>
-      <Text>Usuario Logado:</Text>
-    </View>
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.header}>
+        <Text style={styles.welcome}>Bem Vindo {nomeUsuario}</Text>
+      </View>
+      <Button title="Sair" onPress={handleLogout} />
+      <Text style={styles.welcome}>Catalogo de Produtos</Text>
+
+
+      <FlatList
+        data={produtosApi}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <ProductCard
+            produto={item}
+            onPress={() => alert("detalhes")} />
+        )}
+        contentContainerStyle={{padding:12}}
+      />
+      <StatusBar style="auto" />
+    </SafeAreaView>
+
   )
-  
 }
 
 const styles = StyleSheet.create({
-   container:{
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      gap: 10
-   },
-   title:{
-    fontSize:24,
-    marginBottom:16,
-    textAlign:'center',
-   },
-   input:{
-      borderWidth: 1,
-      padding: 10,
-      borderColor: '#ccc',
-      marginBottom:12,
-      borderRadius:6,
-   },
-   link:{
-    color:'blue',
-   }
+  header: {
+    padding: 12,
+    borderBottomWidth: 1,
+    borderBlockColor: '#eee'
+  },
+  welcome: {
+    fontSize: 20
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  }
 
 })

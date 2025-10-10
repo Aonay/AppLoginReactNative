@@ -1,16 +1,16 @@
 import { useState } from "react"
-import {router} from 'expo-router'
-import {findUserByEmail,setLoggedInEmail} from '../../utils/storage'
-import { View,TextInput,Button,Text ,StyleSheet} from "react-native"
+import { router } from 'expo-router'
+import { findUserByEmail, setLoggedInEmail } from '../../utils/storage'
+import { View, TextInput, Button, Text, StyleSheet, KeyboardAvoidingView } from "react-native"
 
 
 export default function Login() {
 
-  const [email,setEmail] = useState('')
-  const [password,setPassword] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   async function handleLogin() {
-    if (!email || !password ){
+    if (!email || !password) {
       alert("Erro, preencha email e senha")
       return
     }
@@ -20,7 +20,7 @@ export default function Login() {
 
     const user = await findUserByEmail(email)
 
-    if(!user){
+    if (!user) {
       alert('Email ou senhas incorretos')
       return
     }
@@ -28,21 +28,25 @@ export default function Login() {
     if (user.password === password) {
       await setLoggedInEmail(email)
       router.replace('screens/produtos')
-    }else{
+    } else {
       alert('Email ou senhas incorretos')
     }
   }
 
-  return(
+  return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
 
-      <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail}/>
-      <TextInput style={styles.input} placeholder="Senha" value={password} onChangeText={setPassword}secureTextEntry/>
+      <KeyboardAvoidingView behavior="padding" style={{width:'70%'}}>
+        <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} />
+        <TextInput style={styles.input} placeholder="Senha" value={password} onChangeText={setPassword} secureTextEntry />
 
-      <Button title="Entrar" onPress={handleLogin} />
+        <Button title="Entrar" onPress={handleLogin} />
+      </KeyboardAvoidingView>
 
-      <Text style={styles.link} onPress={()=> router.push('screens/cadastro')}>
+
+
+      <Text style={styles.link} onPress={() => router.push('screens/cadastro')}>
         Não tem cadastro? Cadastre-se
       </Text>
 
@@ -52,27 +56,28 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-   container:{
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      gap: 10
-   },
-   title:{
-    fontSize:24,
-    marginBottom:16,
-    textAlign:'center',
-   },
-   input:{
-      borderWidth: 1,
-      padding: 10,
-      borderColor: '#ccc',
-      marginBottom:12,
-      borderRadius:6,
-   },
-   link:{
-    color:'blue',
-   }
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 10
+  },
+  title: {
+    fontSize: 24,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  input: {
+    borderWidth: 1,
+    padding: 10,
+    width:'100%',
+    borderColor: '#ccc',
+    marginBottom: 12,
+    borderRadius: 6,
+  },
+  link: {
+    color: 'blue',
+  }
 
 })
 
