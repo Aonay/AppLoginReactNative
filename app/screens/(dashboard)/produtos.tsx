@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { StatusBar } from 'expo-status-bar';
 import { View, Text, StyleSheet, FlatList, Button, SafeAreaView } from "react-native";
 import { getLoggedInEmail, findUserByEmail, clearLoggedIn } from '../../utils/storage';
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import ProductCard from "../../components/ProductCard";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 export default function Produtos() {
@@ -39,6 +40,11 @@ export default function Produtos() {
     }
   }
 
+  async function abrirDetalhes(produto) {
+    await AsyncStorage.setItem('produtoSelecionado', JSON.stringify(produto))
+    router.push('screens/detalhes')
+  }
+
   useEffect(() => {
     carregarUsuario()
     carregarProdutosApi()
@@ -67,7 +73,7 @@ export default function Produtos() {
         renderItem={({ item }) => (
           <ProductCard
             produto={item}
-            onPress={() => alert("detalhes")} />
+            onPress={()=> abrirDetalhes(item)} />
         )}
         contentContainerStyle={{padding:12}}
       />
