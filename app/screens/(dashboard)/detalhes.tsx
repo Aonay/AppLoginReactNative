@@ -1,31 +1,34 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, Button, ScrollView, Image, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Detalhes() {
+  //apenas para o caso de muitos dados no params
+  // const [produto, setProduto] = useState(null)
+  const  { produto } = useLocalSearchParams<{produto:string}>()
+  const dados = JSON.parse(produto)
 
-  const [produto, setProduto] = useState(null)
-
-  useEffect(() => {
-    async function carregarProdutoSelecionado() {
-      const data = await AsyncStorage.getItem('produtoSelecionado')
-      setProduto(JSON.parse(data))
-    }
-    carregarProdutoSelecionado()
-  }, [])
+  //apenas para o caso de muitos dados no params
+  // useEffect(() => {
+  //   async function carregarProdutoSelecionado() {
+  //     const data = await AsyncStorage.getItem('produtoSelecionado')
+  //     setProduto(JSON.parse(data))
+  //   }
+  //   carregarProdutoSelecionado()
+  // }, [])
 
   if (!produto) return null
 
   return (
     <SafeAreaView  style={{flex:1}} >
       <ScrollView contentContainerStyle={styles.container} >
-        <Image style={styles.Image} resizeMode="contain" source={{uri: produto.image}} />
-        <Text style={styles.title} > {produto.title} </Text>
-        <Text style={styles.category} > {produto.category} </Text>
-        <Text style={styles.price} > R$ {produto.price.toFixed(2)} </Text>
-        <Text style={styles.description} > {produto.description} </Text>
+        <Image style={styles.Image} resizeMode="contain" source={{uri: dados.image}} />
+        <Text style={styles.title} > {dados.title} </Text>
+        <Text style={styles.category} > {dados.category} </Text>
+        <Text style={styles.price} > R$ {dados.price.toFixed(2)} </Text>
+        <Text style={styles.description} > {dados.description} </Text>
         
         
         <Button title="Voltar" onPress={() => router.push('screens/produtos')} />

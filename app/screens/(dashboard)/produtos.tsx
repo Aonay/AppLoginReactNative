@@ -23,10 +23,10 @@ export default function Produtos() {
     }
   }
 
-  async function abrirDetalhes(produto) {
-    await AsyncStorage.setItem('produtoSelecionado', JSON.stringify(produto))
-    router.push('screens/detalhes')
-  }
+  // async function abrirDetalhes(produto) {
+  //   await AsyncStorage.setItem('produtoSelecionado', JSON.stringify(produto))
+  //   router.push('screens/detalhes')
+  // }
 
   useEffect(() => {
     carregarProdutosApi()
@@ -37,11 +37,11 @@ export default function Produtos() {
     <SafeAreaView style={{ flex: 1 }}>
       <FlatList
         data={produtosApi}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item.id.toString()}
         renderItem={({ item }) => (
           <ProductCard
             produto={item}
-            onPress={()=> abrirDetalhes(item)} />
+            onPress={()=> router.push({ pathname:'screens/detalhes', params:{produto: JSON.stringify(item)}})} />
         )}
         contentContainerStyle={{padding:12}}
       />
